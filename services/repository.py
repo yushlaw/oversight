@@ -12,7 +12,7 @@ import streamlit as st
 from database import db
 
 _TABLES = [
-    "owners", "domains", "assets", "asset_tags", "columns", "lineage_edges", "column_lineage", "job_column_refs",
+    "owners", "domains", "assets", "asset_tags", "columns", "column_profiles", "lineage_edges", "column_lineage", "job_column_refs",
     "dq_rules", "dq_exceptions", "dq_issues", "dq_scores", "dq_history", "glossary_terms", "glossary_links",
     "audit_engagements", "engagement_assets", "audit_evidence", "usage_daily", "usage_consumers",
     "usage_applications", "asset_history",

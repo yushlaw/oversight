@@ -91,6 +91,26 @@ CREATE TABLE columns (
 );
 CREATE INDEX idx_columns_asset ON columns(asset_id);
 
+-- What profiling found in each column (database/profiler.py). Personal data is masked: no range, masked samples.
+CREATE TABLE column_profiles (
+    column_id      TEXT PRIMARY KEY REFERENCES columns(column_id) ON DELETE CASCADE,
+    kind           TEXT NOT NULL,           -- number | date | category | boolean | identifier | text
+    row_count      INTEGER NOT NULL,
+    null_count     INTEGER NOT NULL,
+    distinct_count INTEGER NOT NULL,
+    min_value      TEXT,                    -- formatted for display
+    max_value      TEXT,
+    mean           REAL,                    -- numbers only
+    median         REAL,
+    std_dev        REAL,
+    min_length     INTEGER,                 -- text only
+    max_length     INTEGER,
+    avg_length     REAL,
+    top_values     TEXT,                    -- JSON [[value, share 0-1], …], most frequent first
+    sample_values  TEXT NOT NULL,           -- JSON [value, …]
+    is_masked      INTEGER NOT NULL DEFAULT 0
+);
+
 -- ---------------------------------------------------------------- lineage
 CREATE TABLE lineage_edges (
     edge_id         INTEGER PRIMARY KEY AUTOINCREMENT,

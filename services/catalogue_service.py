@@ -8,6 +8,7 @@ page is rendered from a single row of this frame (`dataset_page_frame`).
 """
 from __future__ import annotations
 
+import json
 from collections import defaultdict
 
 import pandas as pd
@@ -258,6 +259,20 @@ def columns_for(asset_id: str) -> pd.DataFrame:
     out["glossary_term_id"] = out["name"].map(gl["term_id"].to_dict())
     out["sources"] = out["column_id"].map(lambda c: [m["source_column_id"] for m in lin.column_sources(c)])
     out["targets"] = out["column_id"].map(lambda c: [m["target_column_id"] for m in lin.column_targets(c)])
+    return out
+
+
+def column_profiles(asset_id: str) -> dict[str, dict]:
+    """What profiling found in each of the asset's columns, by column id; `top` and `samples` are decoded lists."""
+    p = repo.table("column_profiles")
+    out = {}
+    for r in p[p["column_id"].str.startswith(asset_id + ".")].to_dict("records"):
+        r = repo.record(r)
+        r["top"] = json.loads(r["top_values"]) if r["top_values"] else []
+        r["samples"] = json.loads(r["sample_values"])
+        for key in ("min_length", "max_length"):            # whole numbers that a column with gaps holds as floats
+            r[key] = None if r[key] is None else int(r[key])
+        out[r["column_id"]] = r
     return out
 
 

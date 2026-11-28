@@ -32,6 +32,7 @@ from services import quality_service as dq
 from services import repository as repo
 from services import usage_service as usage
 from services import user_service
+from views import columns_dialog
 
 # (change sent to the impact engine, label on the control)
 ASSET_CHANGES = [("Retire asset", "Retire"), ("Change schema", "Schema change"), ("Delay refresh", "Late refresh")]
@@ -161,8 +162,9 @@ def _columns(a: dict, column: str | None) -> None:
             pii = '<b title="Personal data">PII</b>' if c["is_pii"] else ""
             rows.append(f'<a class="ws-col {"is-on" if c["column_id"] == column else ""}"{ui.goto("col:" + c["column_id"])} title="{ui.e(c["description"])}">'
                         f'{key}<span class="mono">{ui.e(c["name"])}</span>{pii}<em>{ui.e(str(c["data_type"]).split("(")[0].lower())}</em></a>')
-        hint = "" if column else '<span class="wsc-hint">Select one to trace it</span>'
-        _card("columns", "Columns", "columns", tracing + f'<div class="ws-cols">{"".join(rows)}</div>', hint, len(cols))
+        sizes = ('<div class="wsc-sizes">' + ui.btn("", "set:ws_cols:large", "ghost sm", "expand", title="Larger view, with each column's profile")
+                 + ui.btn("", "set:ws_cols:full", "ghost sm", "maximize", title="Full screen") + "</div>")
+        _card("columns", "Columns", "columns", tracing + f'<div class="ws-cols">{"".join(rows)}</div>', sizes, len(cols))
     elif a["group"] == "Pipeline":
         facts = _kv([("Engine", ui.e(a["engine"] or "")), ("Schedule", ui.e(a["schedule"] or "")), ("Last run", ui.refresh_badge(a["refresh_status"]))])
         _card("columns", "Transformation logic", "code", facts + f'<div class="mt-8">{ui.code(a["sql_text"] or "No SQL recorded for this job.")}</div>')
@@ -365,3 +367,5 @@ def render() -> None:
         with right:
             _quality(a)
             _impact_card(state, overlay)
+    if ui.state("ws_cols") in columns_dialog.SIZES:      # the Columns card, expanded
+        columns_dialog.show(a["asset_id"], ui.state("ws_cols"))

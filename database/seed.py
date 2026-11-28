@@ -19,7 +19,7 @@ if __package__ in (None, ""):  # allow `python database/seed.py`
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from config import DATA_DIR, DB_PATH, DQ_DIMENSIONS
-from database import db
+from database import db, profiler
 from database.sample import assets as A
 from database.sample import governance as G
 from database.sample import pipelines as P
@@ -287,6 +287,7 @@ def seed(reset: bool = False, quiet: bool = True) -> None:  # noqa: C901 - one l
     insert("assets", list(asset_rows.values()))
     insert("asset_tags", [{"asset_id": a, "tag": t, "position": i} for a, ts in tags.items() for i, t in enumerate(dict.fromkeys(ts))])
     insert("columns", column_rows)
+    insert("column_profiles", [profiler.profile(c, asset_rows[c["asset_id"]]["row_count"] or 0, today) for c in column_rows])
     insert("lineage_edges", [{"source_asset_id": s, "target_asset_id": t, "status": st, "note": note} for (s, t), (st, note) in edges.items()])
     insert("column_lineage", col_lineage)
     insert("job_column_refs", [{"job_asset_id": j, "column_id": c, "usage": u} for j, c, u in sorted(job_refs)])

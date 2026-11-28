@@ -45,7 +45,7 @@ Home is a workspace for one data asset. It is sized to the window, so nothing sc
 |---|---|
 | **Data lineage** (centre) | Upstream / downstream / end-to-end, depth, three levels of detail (assets, pipelines, columns), pan, zoom, fit, find, expand and collapse, dependency highlighting, broken and stale dependencies, a detail panel for any node, column or broken link, and a larger or full-screen view from the two buttons at its top right. |
 | **Details** | Description, location, owners, classification, certification, refresh, volume, source systems, glossary terms, tags and the audit engagements that use the asset. |
-| **Columns** | Click a column to trace it: the graph switches to column level and shows the SQL that derives it. Jobs show their SQL here instead; reports and sources show what they connect to. |
+| **Columns** | Click a column to trace it: the graph switches to column level and shows the SQL that derives it. The two buttons at its top right open a larger or full-screen view with each column's profile: type, completeness, distinct values, range, statistics and sample values (personal data masked). Jobs show their SQL here instead; reports and sources show what they connect to. |
 | **Data Quality** | Score, the six dimensions and every validation rule. A rule opens in a dialog with its check, result, linked issue, sample exceptions and SQL. |
 | **Impact Analysis** | What a change to the asset — or to the traced column — would reach, by type of change. **Show on lineage** marks every affected asset on the graph. |
 | **Usage, consumers, activity** | Six-month usage, who reads the asset most, its change history and related assets. |
@@ -162,6 +162,7 @@ One `assets` table holds every node that can appear in lineage: source databases
 | Table | Holds |
 |---|---|
 | `assets`, `asset_tags`, `columns` | The catalogue |
+| `column_profiles` | What profiling found in each column: nulls, distinct values, range, statistics, top and sample values |
 | `lineage_edges` | Asset-to-asset flow, each `active`, `stale` or `broken` |
 | `column_lineage`, `job_column_refs` | Column mappings with SQL expression, join and filter; columns a job joins or filters on |
 | `dq_rules`, `dq_exceptions`, `dq_issues`, `dq_scores`, `dq_history` | Data quality |

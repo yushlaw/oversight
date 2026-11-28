@@ -184,6 +184,8 @@ def handle(target: str) -> None:  # noqa: C901 - a flat dispatch table reads bes
     kind, _, rest = (target or "").partition(":")
     if kind not in ("rule", "issue", "set", "fav", "notif"):
         ss.rule_id = None                       # moving on closes the rule dialog
+    if kind != "set":
+        ss.pop("ui_ws_cols", None)              # … and the expanded Columns card
 
     if kind == "view":
         if rest in ("catalogue", "search"):     # the catalogue is the search tool

@@ -17,7 +17,7 @@ import pandas as pd
 
 from config import DATA_DIR, DB_PATH
 
-SCHEMA_VERSION = "7"
+SCHEMA_VERSION = "8"
 TS_FORMAT = "%Y-%m-%d %H:%M:%S"
 
 # Sample-data timestamps that move forward with the calendar so the demo
