@@ -43,7 +43,7 @@ Home is a workspace for one data asset. It is sized to the window, so nothing sc
 
 | Area | What you can do |
 |---|---|
-| **Data lineage** (centre) | Upstream / downstream / end-to-end, depth, three levels of detail (assets, pipelines, columns), pan, zoom, fit, find, expand and collapse, dependency highlighting, broken and stale dependencies, a detail panel for any node, column or broken link, and a full-screen mode. |
+| **Data lineage** (centre) | Upstream / downstream / end-to-end, depth, three levels of detail (assets, pipelines, columns), pan, zoom, fit, find, expand and collapse, dependency highlighting, broken and stale dependencies, a detail panel for any node, column or broken link, and a larger or full-screen view from the two buttons at its top right. |
 | **Details** | Description, location, owners, classification, certification, refresh, volume, source systems, glossary terms, tags and the audit engagements that use the asset. |
 | **Columns** | Click a column to trace it: the graph switches to column level and shows the SQL that derives it. Jobs show their SQL here instead; reports and sources show what they connect to. |
 | **Data Quality** | Score, the six dimensions and every validation rule. A rule opens in a dialog with its check, result, linked issue, sample exceptions and SQL. |

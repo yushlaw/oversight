@@ -1,7 +1,9 @@
 .lg { container-type: inline-size; display: flex; flex-direction: column; height: var(--lg-h, 620px); background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 1px 2px rgba(15, 23, 42, .04); min-height: 280px; }
 .lg [hidden] { display: none !important; }
 /* Expanded sizes. The component shows the graph as a popover, over the .lg-shade popover that dims the page;
-   width, height, margin, padding and border are set here because browsers give popovers their own. */
+   width, height, margin, padding and border are set here because browsers give popovers their own.
+   Meanwhile .lg-slot holds the graph's place, so the page behind neither shifts nor loses its scroll position. */
+.lg-slot:has(> .is-large, > .is-full) { height: var(--lg-h, 620px); min-height: 280px; }
 .lg.is-large, .lg.is-full { position: fixed; width: auto; height: auto; min-height: 0; margin: 0; padding: 0; animation: lg-pop .18s var(--ease); }
 /* larger: floats over the main area; --lg-left is the sidebar's edge, set by the component */
 .lg.is-large { --gap: clamp(12px, 2.4vw, 32px); inset: var(--gap) var(--gap) var(--gap) calc(var(--lg-left, 0px) + var(--gap)); box-shadow: 0 24px 60px rgba(15, 23, 42, .28); }
@@ -10,26 +12,16 @@
 .lg-shade { position: fixed; inset: 0; width: auto; height: auto; margin: 0; padding: 0; border: 0; background: rgba(15, 23, 42, .32); animation: lg-pop .18s ease-out; }
 @keyframes lg-pop { from { opacity: 0; } }
 
-/* compact header for pages where the graph shares the screen: title, controls and size buttons share one row,
-   and controls that run out of room wrap between the other two */
-.lg.is-compact .lg-head { padding: 9px 12px 9px 14px; gap: 10px; flex-wrap: nowrap; align-items: flex-start; }
-.lg.is-compact .lg-title { gap: 9px; flex: none; min-height: 34px; } .lg.is-compact .lg-title > svg { width: 17px; height: 17px; }
-.lg.is-compact .lg-title b { font-size: 14px; white-space: nowrap; } .lg.is-compact .lg-title span { display: none; }
-.lg.is-compact .lg-tools { gap: 8px; flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
-.lg.is-compact .lg-win { position: static; flex: none; }
+/* compact header for pages where the graph shares the screen */
+.lg.is-compact .lg-head { padding: 9px 12px 9px 14px; gap: 10px; }
+.lg.is-compact .lg-title { gap: 9px; min-width: 17px; } .lg.is-compact .lg-title > svg { width: 17px; height: 17px; }
+.lg.is-compact .lg-title b { font-size: 14px; } .lg.is-compact .lg-title span { display: none; }
+.lg.is-compact .lg-tools { gap: 8px; }
 .lg.is-compact .lg-seg button { height: 26px; padding: 0 8px; font-size: 12px; }
 .lg.is-compact .lg-seg > span { padding: 0 4px 0 7px; }
 .lg.is-compact .lg-seg[data-ctl="level"] button svg { display: none; }
 .lg.is-compact .lg-find { width: 132px; height: 34px; }
 .lg.is-compact .lg-legend .lg-hint { display: none; }
-/* narrow: keep the header on one line — the title shrinks to its icon, the finder to a button that opens over the controls */
-@container (max-width: 900px) { .lg.is-compact .lg-title b { display: none; } }
-@container (max-width: 820px) {
-  .lg.is-compact .lg-find { width: 34px; padding: 0 9px; cursor: text; position: relative; z-index: 2; transition: width .16s var(--ease), margin .16s var(--ease); }
-  .lg.is-compact .lg-find em { display: none; }
-  .lg.is-compact .lg-find:focus-within, .lg.is-compact .lg-find.has-q { width: 156px; margin-left: -122px; }
-  .lg.is-compact .lg-find.has-q em { display: inline; }
-}
 /* tighter cards with larger type: the graph is usually scaled down to fit beside the other panels */
 .lg.is-compact .lg-node:not(.lg-cnode) { gap: 9px; padding: 0 10px 0 9px; border-radius: 12px; }
 .lg.is-compact .lg-node.is-focus:not(.lg-cnode) { padding: 0 9px 0 8px; }
@@ -37,11 +29,15 @@
 .lg.is-compact .lg-colh { font-size: 12px; } .lg.is-compact .lg-colh em { font-size: 11.5px; }
 .lg.is-compact .lg-flag { font-size: 11.5px; } .lg.is-compact .lg-pill { font-size: 11px; }
 
-/* header */
-.lg-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 104px 14px 18px; border-bottom: 1px solid var(--border-soft); flex-wrap: wrap; row-gap: 10px; }
-.lg-title { display: flex; align-items: center; gap: 11px; color: var(--primary); min-width: 0; }
+/* header: title, controls and size buttons on one row. The component condenses it in steps (.fit-1 … below,
+   applied by fitHead) until everything fits; a long title is cut short along the way. */
+.lg-head { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-bottom: 1px solid var(--border-soft); }
+.lg-title { display: flex; align-items: center; gap: 11px; color: var(--primary); min-width: 20px; }      /* its text can go, its icon stays */
+.lg-title > div { min-width: 0; }
 .lg-title b { display: block; font-size: 15px; font-weight: 640; color: var(--ink); letter-spacing: -.012em; } .lg-title span { display: block; font-size: 12.5px; color: var(--muted); }
-.lg-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lg-title b, .lg-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-tools { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; flex: 1 0 auto; }
+.lg-s { display: none; }
 .lg-seg { display: inline-flex; align-items: center; background: var(--sunken); border: 1px solid var(--border-soft); border-radius: 10px; padding: 3px; gap: 2px; }
 .lg-seg > span { font-size: 11.5px; font-weight: 600; color: var(--subtle); padding: 0 6px 0 8px; letter-spacing: .02em; }
 .lg-seg button { border: 0; background: transparent; height: 27px; padding: 0 11px; border-radius: 7px; font-size: 12.5px; font-weight: 560; color: var(--muted); display: inline-flex; align-items: center; gap: 6px;
@@ -56,11 +52,35 @@
 .lg-find input::placeholder { color: var(--subtle); }
 .lg-find em { font-style: normal; font-size: 11px; font-weight: 620; color: var(--muted); font-variant-numeric: tabular-nums; }
 .lg-find.is-none em { color: var(--critical); }
-/* size buttons: pinned to the header's top right corner, level with its first row. The header's right padding
-   keeps every row it wraps to clear of them. */
-.lg-win { position: absolute; top: 16px; right: 18px; }
-.lg-win button { padding: 0 9px; }
+/* size buttons, at the header's right end */
+.lg-win { flex: none; }
+.lg-win button { width: 30px; padding: 0; justify-content: center; }
+.lg.is-compact .lg-win button { width: 26px; padding: 0; }
 .lg-win button.is-on { color: var(--primary); }
+/* Condensing steps, each on top of the ones before it. They come after the rules above, which they override. */
+.lg.is-fitting .lg-head, .lg.is-fitting .lg-head * { transition: none !important; }       /* a step is measured as soon as it is applied */
+/* 1  tighter spacing */
+.lg.fit-1 .lg-head { gap: 10px; } .lg.fit-1 .lg-tools { gap: 8px; }
+.lg.fit-1 .lg-tools .lg-seg button { padding: 0 8px; }
+.lg.fit-1 .lg-seg[data-ctl="level"] button svg { display: none; }
+.lg.is-compact.fit-1 .lg-head { gap: 8px; } .lg.is-compact.fit-1 .lg-title { gap: 7px; } .lg.is-compact.fit-1 .lg-tools { gap: 5px; }
+.lg.is-compact.fit-1 .lg-tools .lg-seg button { padding: 0 6px; } .lg.is-compact.fit-1 .lg-seg > span { padding: 0 3px 0 5px; }
+/* 2  the finder becomes a button that opens over the controls */
+.lg.fit-2 .lg-find { width: 35px; padding: 0 9px; cursor: text; position: relative; z-index: 2; transition: width .16s var(--ease), margin .16s var(--ease); }
+.lg.fit-2 .lg-find em { display: none; }
+.lg.fit-2 .lg-find:focus-within, .lg.fit-2 .lg-find.has-q { width: 170px; margin-left: -135px; }
+.lg.fit-2 .lg-find.has-q em { display: inline; }
+.lg.is-compact.fit-2 .lg-find { width: 34px; }
+.lg.is-compact.fit-2 .lg-find:focus-within, .lg.is-compact.fit-2 .lg-find.has-q { width: 156px; margin-left: -122px; }
+/* 3  short direction labels */
+.lg.fit-3 [data-ctl="dir"] .lg-l { display: none; } .lg.fit-3 [data-ctl="dir"] .lg-s { display: inline; }
+/* 4  the title shrinks to its icon */
+.lg.fit-4 .lg-title > div { display: none; }
+/* 5  no "Depth" label   6  instead, the level buttons show their icons alone (which saves more)   7  both */
+.lg.fit-5:not(.fit-6) [data-ctl="depth"] > span, .lg.fit-7 [data-ctl="depth"] > span { display: none; }
+.lg.fit-6 .lg-seg[data-ctl="level"] button svg { display: block; } .lg.fit-6 [data-ctl="level"] .lg-l { display: none; }
+/* 8  last resort: the controls wrap */
+.lg.fit-8 .lg-tools { flex-shrink: 1; min-width: 0; }
 
 /* canvas */
 .lg-body { position: relative; flex: 1 1 auto; min-height: 0; display: flex; }

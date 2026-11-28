@@ -17,18 +17,28 @@ const SIZES = {
   large: { off: ['expand', 'Larger view'], on: ['shrink', 'Back to normal size (Esc)'] },
   full: { off: ['maximize', 'Full screen'], on: ['minimize', 'Exit full screen (Esc)'] },
 };
+// The header condenses in steps to stay on one row: FIT_STEPS of them, .fit-1 … in lineage.css. The title's
+// second line is cut short whenever it has to be; the title itself only from step FIT_CUT on, once spacing
+// and the finder have given what they can, and never to less than TITLE_MIN pixels.
+const FIT_STEPS = 8, FIT_CUT = 2, TITLE_MIN = 96;
+// A control's label, with the short form a narrow header switches to.
+const label = (text, short) => `<span class="lg-l">${text}</span>${short ? `<span class="lg-s">${short}</span>` : ''}`;
 
 const SKELETON = `
   <div class="lg-head">
     <div class="lg-title">${ic('lineage', 20)}<div><b></b><span></span></div></div>
     <div class="lg-tools">
-      <div class="lg-seg lg-blue" data-ctl="dir"><button data-v="up">Upstream</button><button data-v="down">Downstream</button><button data-v="both">End-to-end</button></div>
-      <div class="lg-seg" data-ctl="level">
-        <button data-v="asset" title="Data assets only — pipelines are folded into the connections">${ic('database', 13)}Assets</button>
-        <button data-v="table" title="Show every ETL process and transformation job">${ic('shuffle', 13)}Pipelines</button>
-        <button data-v="column" title="Column-level lineage">${ic('columns', 13)}Columns</button>
+      <div class="lg-seg lg-blue" data-ctl="dir">
+        <button data-v="up" title="Upstream">${label('Upstream', 'Up')}</button>
+        <button data-v="down" title="Downstream">${label('Downstream', 'Down')}</button>
+        <button data-v="both" title="End-to-end: upstream and downstream">${label('End-to-end', 'Both')}</button>
       </div>
-      <div class="lg-seg" data-ctl="depth"><span>Depth</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="99">All</button></div>
+      <div class="lg-seg" data-ctl="level">
+        <button data-v="asset" title="Assets only — pipelines are folded into the connections">${ic('database', 13)}${label('Assets')}</button>
+        <button data-v="table" title="Pipelines — show every ETL process and transformation job">${ic('shuffle', 13)}${label('Pipelines')}</button>
+        <button data-v="column" title="Columns — column-level lineage">${ic('columns', 13)}${label('Columns')}</button>
+      </div>
+      <div class="lg-seg" data-ctl="depth" title="Depth — data-asset hops from the selected asset"><span>Depth</span><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="99">All</button></div>
       <div class="lg-find">${ic('search', 14)}<input type="text" placeholder="Find in lineage" spellcheck="false" aria-label="Find in lineage"/><em></em></div>
     </div>
     <div class="lg-seg lg-win" role="group" aria-label="Graph size"><button data-size="large"></button><button data-size="full"></button></div>
@@ -66,11 +76,16 @@ class LineageView {
     this.el = document.createElement('div');
     this.el.className = 'lg';
     this.el.innerHTML = SKELETON;
-    root.appendChild(this.el);
+    // The slot is the graph's place in the page: it keeps the graph's height while the graph is expanded out of it.
+    this.slot = document.createElement('div');
+    this.slot.className = 'lg-slot';
+    this.slot.appendChild(this.el);
+    root.appendChild(this.slot);
     const q = (s) => this.el.querySelector(s);
     this.canvas = q('.lg-canvas'); this.vp = q('.lg-vp'); this.svg = q('.lg-edges'); this.eg = q('.lg-eg');
     this.nodesEl = q('.lg-nodes'); this.headsEl = q('.lg-heads'); this.panel = q('.lg-panel'); this.mini = q('.lg-mini svg');
     this.findInput = q('.lg-find input'); this.findCount = q('.lg-find em'); this.legend = q('.lg-legend'); this.emptyEl = q('.lg-empty');
+    this.head = q('.lg-head'); this.titleText = q('.lg-title > div');
     this.t = { x: 0, y: 0, k: 1 };
     this.st = { dir: 'both', depth: 2, level: 'table' };
     this.collapsed = new Set(); this.expanded = new Set(); this.wideCols = new Set();
@@ -86,6 +101,7 @@ class LineageView {
     else q('.lg-win').hidden = true;
     this.bind();
     this.syncSize();
+    if (document.fonts) document.fonts.ready.then(() => this.fitHead());      // text widths change when a web font arrives
   }
 
   // ================================================================ data
@@ -93,7 +109,7 @@ class LineageView {
     const o = data.options || {};
     this.opts = o;
     // a number is pixels; a string is any CSS length, e.g. a calc() on a variable the page sets
-    this.el.style.setProperty('--lg-h', typeof o.height === 'string' ? o.height : (o.height || 620) + 'px');
+    this.slot.style.setProperty('--lg-h', typeof o.height === 'string' ? o.height : (o.height || 620) + 'px');
     this.el.classList.toggle('is-impact', o.mode === 'impact');
     this.el.classList.toggle('is-compact', !!o.compact);
     this.findInput.placeholder = o.compact ? 'Find asset' : 'Find in lineage';
@@ -136,6 +152,30 @@ class LineageView {
       this.relayout(true, true);
     }
     this.syncControls();
+    this.fitHead();
+  }
+
+  // ================================================================ header
+  // Keep the header on one row: take the condensing steps of the stylesheet one at a time until it fits.
+  // Runs whenever the graph's size or the header's content changes.
+  fitHead() {
+    const cl = this.el.classList;
+    cl.add('is-fitting');
+    for (let n = 0; n <= FIT_STEPS; n++) {
+      for (let i = 1; i <= FIT_STEPS; i++) cl.toggle('fit-' + i, i <= n);
+      if (this.headFits(n)) break;
+    }
+    cl.remove('is-fitting');
+  }
+
+  headFits(step) {
+    // the size buttons come last: they must end inside the header's padding
+    const room = this.head.getBoundingClientRect().right - parseFloat(getComputedStyle(this.head).paddingRight);
+    if (this.head.lastElementChild.getBoundingClientRect().right > room + 1) return false;
+    // the title gives way before the controls do, but only so far
+    const title = this.titleText.firstElementChild;
+    const cut = title.scrollWidth - title.clientWidth > 1;
+    return !cut || (step >= FIT_CUT && title.clientWidth >= TITLE_MIN);
   }
 
   index(data) {
@@ -943,7 +983,10 @@ class LineageView {
         this.hitIdx = (this.hitIdx + 1) % hits.length;
         this.centerOn(hits[this.hitIdx]);
         this.paint();
-      } else if (ev.key === 'Escape') { this.findInput.value = ''; this.search = ''; this.paint(); this.findInput.blur(); }
+      } else if (ev.key === 'Escape') {
+        if (this.findInput.value) ev.stopPropagation();      // clearing a search is all this Esc does
+        this.findInput.value = ''; this.search = ''; this.paint(); this.findInput.blur();
+      }
     });
     this.el.querySelector('.lg-bar').addEventListener('click', (ev) => {
       const b = ev.target.closest('button[data-act]');
@@ -1068,6 +1111,7 @@ class LineageView {
         const w = Math.round(entries[0].contentRect.width), h = Math.round(entries[0].contentRect.height);
         if (w && h && (Math.abs(w - width) > 8 || Math.abs(h - height) > 8)) { width = w; height = h; this.fit(false); }
       }).observe(this.canvas);
+      new ResizeObserver(() => this.fitHead()).observe(this.el);
     }
   }
 }

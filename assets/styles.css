@@ -419,6 +419,15 @@ code.inl { font-family: var(--mono); font-size: 12px; background: var(--neutral-
 .side .assist .a-ic { font-size: 19px; color: var(--primary); }
 .side .assist .a-title { font-size: 13.5px; font-weight: 640; color: var(--ink); margin-top: 6px; }
 .side .assist .a-text { font-size: 12px; color: var(--muted); margin: 3px 0 11px; line-height: 1.45; }
+.side .side-foot { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; }
+.side .side-foot .nav-item { color: var(--muted); }
+/* minimised: a rail of icons, each named by its tooltip */
+[data-testid="stSidebar"]:has(.side.is-mini):not([aria-expanded="false"]) { width: 64px !important; min-width: 64px !important; max-width: 64px !important; }
+.side.is-mini { padding: 18px 0 14px; }       /* the sidebar's scrollbar gutters are margin enough */
+.side.is-mini .brand { justify-content: center; padding: 2px 0 18px; } .side.is-mini .brand > div { display: none; }
+.side.is-mini .nav-label { font-size: 0; padding: 0; height: 1px; margin: 8px 6px; background: var(--border-soft); }
+.side.is-mini .nav-label:first-of-type { display: none; }
+.side.is-mini .nav-item { justify-content: center; padding: 0; } .side.is-mini .nav-item > span { display: none; }
 .side .assist.is-active { border-color: #A9C4F8; box-shadow: 0 0 0 3px rgba(37, 99, 235, .10); }
 
 /* chat */
