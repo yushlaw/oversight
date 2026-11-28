@@ -1,0 +1,38 @@
+/* Tokens and primitives shared by every component (each lives in its own shadow root). */
+:host { display: block; font-family: inherit; }
+* { box-sizing: border-box; }
+.tb, .lg {
+  --primary: #2563EB; --primary-600: #1D4ED8; --primary-soft: #EEF4FF; --primary-soft-2: #DFE9FF;
+  --ink: #0F172A; --ink-2: #334155; --muted: #64748B; --subtle: #94A3B8; --faint: #CBD5E1;
+  --border: #E3E8F0; --border-soft: #EDF0F5; --surface: #FFFFFF; --page: #F6F8FB; --hover: #F8FAFC; --sunken: #F3F5F9;
+  --good: #0E9F4F; --good-bg: #E8F7EE; --good-ink: #0B7A3C;
+  --warning: #D98A00; --warning-bg: #FFF5DD; --warning-ink: #8F5B00;
+  --serious: #E0672B; --serious-bg: #FFEFE5; --serious-ink: #B0480F;
+  --critical: #DC3C3D; --critical-bg: #FDECEC; --critical-ink: #B32122;
+  --info: #2563EB; --info-bg: #EEF4FF; --info-ink: #1D4ED8;
+  --neutral-bg: #F1F4F8; --neutral-ink: #475569;
+  --shadow-pop: 0 14px 36px rgba(15, 23, 42, .13), 0 2px 6px rgba(15, 23, 42, .06);
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  font-size: 13px; color: var(--ink-2); line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+a { cursor: pointer; text-decoration: none; color: inherit; }
+svg.ic { flex: none; display: block; }
+.mono { font-family: var(--mono); font-size: .92em; letter-spacing: -.01em; }
+mark { background: #FFF1B8; color: inherit; padding: 0 1px; border-radius: 3px; }
+kbd { font-family: var(--mono); font-size: 10.5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 5px; border: 1px solid var(--border); background: #fff; color: var(--muted);
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+.tile { display: inline-flex; align-items: center; justify-content: center; flex: none; color: var(--fg, var(--primary)); background: var(--bg, var(--primary-soft)); }
+.avatar { width: 30px; height: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex: none; font-size: 11.5px; font-weight: 640;
+  color: #1D4ED8; background: #E4EDFE; letter-spacing: .01em; }
+.avatar.lg { width: 40px; height: 40px; font-size: 14px; }
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 580; white-space: nowrap;
+  background: var(--neutral-bg); color: var(--neutral-ink); line-height: 1; vertical-align: middle; }
+.badge.t-good { background: var(--good-bg); color: var(--good-ink); } .badge.t-warning { background: var(--warning-bg); color: var(--warning-ink); }
+.badge.t-serious { background: var(--serious-bg); color: var(--serious-ink); } .badge.t-critical { background: var(--critical-bg); color: var(--critical-ink); }
+.badge.t-info { background: var(--info-bg); color: var(--info-ink); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #D5DCE8; border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #B9C3D4; background-clip: content-box; border: 3px solid transparent; }

@@ -1,0 +1,16 @@
+# virtual environments
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# generated metadata repository (rebuilt automatically on first run)
+data/
+
+# editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
